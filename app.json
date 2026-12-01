@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "BurrosMX Downscaling",
+    "slug": "burrosmx-downscaling",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F6F8"
+  }
+}
