@@ -1,7 +1,14 @@
-# BurrosMX Downscaling · prototipo móvil
+# AndesSAR AI · prototipo móvil
 
-Prototipo en React Native (Expo) de la idea de P17A: base D5 + corrector residual + alpha por variable para bajar el GFS
-(17×13) a la resolución del WRF (70×35). Sirve para que el equipo vea la app, juegue con ella y construya sobre ella el producto real.
+**Inteligencia meteorológica para operaciones de búsqueda y rescate.**
+
+App en React Native (Expo) que lleva a celular y tablet el prototipo de AndesSAR AI para la Hackathon IA PUCP 2026.
+El modelo del equipo transforma pronósticos GFS de ~27 km (cuadrícula 17 × 13) en mapas de 3 km (70 × 35) para la
+Cordillera Blanca, Áncash: temperatura a 2 m, humedad relativa y viento a 10 m (componentes U y V).
+
+> Modo demostración: todos los valores meteorológicos son **simulados** y no corresponden a pronósticos reales.
+> La aplicación no localiza personas, no garantiza la seguridad de una operación, no autoriza vuelos y no sustituye
+> el criterio de los profesionales de rescate.
 
 ## Probarla
 
@@ -9,39 +16,46 @@ Requisitos: Node.js 22 o superior y la app **Expo Go** en el teléfono.
 
 ```bash
 npm install
-npx expo install --fix   # alinea las versiones con el SDK de Expo instalado
+npx expo install --fix   # alinea react-native-svg y safe-area-context con el SDK de Expo instalado
 npx expo start           # escanea el QR con Expo Go (o pulsa "w" para abrirla en el navegador)
 ```
 
-## Qué contiene
+## Pantallas
 
-| Pestaña | Contenido | Datos |
-| --- | --- | --- |
-| Inicio | Idea del producto, base D5 y estado de P17A | reales (scores D5 F2/F1) |
-| Mapa | Capas GFS → base → corrección → final; alpha por variable, hora y régimen | **sintéticos de demostración** |
-| Experimentos | E01–E12 de P17A-04, ordenables | reales |
-| Alpha | Curva de alpha común por experimento; candidatos E03/E11/E02 | reales |
-| Entregas | Las 4 submissions, validaciones y campo para anotar el score de Kaggle | F0 pendiente (no se inventa) |
+| Sección | Qué permite |
+| --- | --- |
+| **Inicio** | Nueva misión, acceso al mapa, misión activa y misiones recientes. |
+| **Misiones** | Buscador, filtro activas / finalizadas, detalle, activar misión y crear una nueva en 3 pasos (información general, área de búsqueda con última ubicación conocida y polígono, configuración operativa con umbrales). |
+| **Mapa** | Mapa topográfico ilustrativo, capas de temperatura, humedad, viento (con flechas) y elevación; **GFS 27 km vs AndesSAR AI 3 km** con divisor deslizante; sectores A, B y C; panel inferior por sector; línea temporal de 24 h (UTC−5) con reproducción. |
+| **Análisis** | Evolución por sector (GFS vs IA o entre sectores), umbrales editables con intervalos resaltados, cambios relevantes, apoyo para **drones** (viento a 10 m y temperatura frente a los límites del operador) e **informe** de misión que se comparte como texto. |
 
-Los scores F1 son de selección experimental (no leaderboard). F0 aparece como "pendiente" hasta que se cargue el resultado real.
+El estado de los datos (en línea, guardado para consulta y antigüedad) se abre desde el ícono de conexión de la barra superior.
+Ahí mismo hay controles de **modo demostración** para simular la pérdida de conexión y datos guardados antiguos.
 
-## Estructura (solo código fuente; sin carpetas nativas ni dependencias extra)
+En pantallas anchas (tablet o navegador) la navegación pasa a una barra lateral y el detalle del sector a un panel derecho.
+
+## Estructura
 
 ```
-App.js                     navegación por pestañas (sin librerías de navegación)
-src/theme.js               colores, escalas y constantes (VARS, REF)
-src/components/ui.js       tarjetas, chips, selector por pasos, barras
-src/components/Heatmap.js  mapa de celdas con Views
-src/data/p17a.js           resultados reales de P17A-04 (≈13 KB)
-src/data/synthetic.js      campos sintéticos del mapa
-src/screens/*.js           pantallas
+App.js                         contenedor, navegación por secciones y diseño adaptable
+src/theme.js                   paleta y estilos base
+src/state.js                   estado global (misión activa, hora, capa, sector, umbrales…)
+src/data/sim.js                fuente única de datos simulados: relieve, 24 h de campos, bloques GFS,
+                               estadísticas por sector y observaciones
+src/data/images.js             relieve y campos como PNG generados en JavaScript (sin dependencias)
+src/data/missions.js           misiones ficticias de demostración
+src/components/                mapa (MapCanvas), gráfica, iconos, barra superior, navegación, estado de datos…
+src/screens/                   Inicio, Misiones, Nueva misión, Mapa y Análisis
 ```
 
-Dependencias: solo `expo`, `react` y `react-native`. `node_modules/`, `.expo/`, `android/` e `ios/` están en `.gitignore`.
+Dependencias: `expo`, `react`, `react-native`, `react-native-svg` y `react-native-safe-area-context`.
 
 ## Cómo seguir
 
-- **Datos reales:** reemplazar el objeto de `src/data/p17a.js` por un JSON exportado desde Colab con el mismo formato, y los `null`
-  de `F0_RESULTS` en `src/screens/DeliveryScreen.js` por los resultados de `p17a_final_f0_metrics.csv`.
-- **Mapas reales:** exportar campos reducidos (p. ej. una hora, 70×35, float16 o enteros escalados) y sustituir `makeFields`.
-- **Producto:** servir predicciones desde una API (la inferencia de PyTorch no corre en el teléfono) y consumirla desde las pantallas.
+- **Pronósticos reales:** sustituir `data()` en `src/data/sim.js` por los campos exportados del modelo (70 × 35 por hora y
+  variable) y los bloques GFS de entrada; el resto de la app consume esa misma estructura.
+- **Servicio de inferencia:** servir las predicciones desde una API y guardarlas en el dispositivo para la consulta sin conexión.
+
+## Autor
+
+Samuel ([@Samuelsoc01](https://github.com/Samuelsoc01)) · Hackathon IA PUCP 2026.

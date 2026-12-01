@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "BurrosMX Downscaling",
-    "slug": "burrosmx-downscaling",
+    "name": "AndesSAR AI",
+    "slug": "andessar-ai",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F4F6F8"
   }

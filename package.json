@@ -1,7 +1,9 @@
 {
-  "name": "burrosmx-downscaling",
+  "name": "andessar-ai",
   "version": "0.1.0",
   "private": true,
+  "description": "AndesSAR AI: inteligencia meteorológica para operaciones de búsqueda y rescate (prototipo móvil en React Native / Expo).",
+  "author": "Samuelsoc01",
   "main": "index.js",
   "scripts": {
     "start": "expo start",
@@ -12,6 +14,8 @@
   "dependencies": {
     "expo": "~57.0.0",
     "react": "19.2.3",
-    "react-native": "~0.86.0"
+    "react-native": "~0.86.0",
+    "react-native-safe-area-context": "^5.6.0",
+    "react-native-svg": "^15.12.0"
   }
 }
